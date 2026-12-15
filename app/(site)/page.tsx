@@ -1,6 +1,10 @@
 import Link from "next/link";
+import { listNews } from "@/lib/queries";
 
-export default function SiteHomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function SiteHomePage() {
+  const news = (await listNews(3)).slice(0, 3);
   return (
     <div>
       {/* Hero */}
@@ -75,13 +79,40 @@ export default function SiteHomePage() {
               All news & events →
             </Link>
           </div>
-          <p className="mt-3 text-sm text-slate-500">
-            School announcements are published on the{" "}
-            <Link href="/news" className="underline">
-              News & Events
-            </Link>{" "}
-            page.
-          </p>
+          <div className="mt-4 space-y-3">
+            {news.map((n) => (
+              <div
+                key={n.id}
+                className="rounded-xl border border-slate-200 bg-white p-4"
+              >
+                <div className="text-xs text-slate-400">
+                  {new Date(n.publishedAt).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </div>
+                <Link
+                  href={`/news/${n.slug}`}
+                  className="mt-1 block text-sm font-semibold text-slate-900 hover:underline"
+                >
+                  {n.title}
+                </Link>
+                <p className="mt-1 text-sm text-slate-600">
+                  {n.excerpt ?? n.body.slice(0, 140)}
+                </p>
+              </div>
+            ))}
+            {news.length === 0 && (
+              <p className="text-sm text-slate-500">
+                School announcements will appear here and on the{" "}
+                <Link href="/news" className="underline">
+                  News & Events
+                </Link>{" "}
+                page.
+              </p>
+            )}
+          </div>
         </div>
       </section>
     </div>
