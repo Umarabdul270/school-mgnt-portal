@@ -9,6 +9,9 @@ import {
   levelGroups,
   levels,
   subjects,
+  classes,
+  assessmentTypes,
+  gradingScales,
 } from "./schema";
 
 const connectionString =
@@ -127,6 +130,60 @@ async function main() {
       .limit(1);
     if (existing.length === 0) {
       await db.insert(subjects).values({ name });
+    }
+  }
+
+  // 5. One class per level for the current session (so enrollment has targets).
+  const levelRows = await db
+    .select({ id: levels.id, name: levels.name })
+    .from(levels)
+    .orderBy(levels.sortOrder);
+  for (const level of levelRows) {
+    const existing = await db
+      .select({ id: classes.id })
+      .from(classes)
+      .where(eq(classes.levelId, level.id))
+      .limit(1);
+    if (existing.length === 0) {
+      await db
+        .insert(classes)
+        .values({ name: level.name, levelId: level.id, sessionId });
+    }
+  }
+
+  // 6. Assessment types (raw-mark components that sum to a subject total).
+  const assessmentDefs = [
+    { name: "Continuous Assessment", maxScore: 40 },
+    { name: "Exam", maxScore: 60 },
+  ];
+  for (const def of assessmentDefs) {
+    const existing = await db
+      .select({ id: assessmentTypes.id })
+      .from(assessmentTypes)
+      .where(eq(assessmentTypes.name, def.name))
+      .limit(1);
+    if (existing.length === 0) {
+      await db.insert(assessmentTypes).values(def);
+    }
+  }
+
+  // 7. Grading scale (percentage bands → grade / remark / points).
+  const scaleDefs = [
+    { name: "A", minScore: 70, maxScore: 100, grade: "A", remark: "Excellent", points: 5 },
+    { name: "B", minScore: 60, maxScore: 69.99, grade: "B", remark: "Very Good", points: 4 },
+    { name: "C", minScore: 50, maxScore: 59.99, grade: "C", remark: "Good", points: 3 },
+    { name: "D", minScore: 45, maxScore: 49.99, grade: "D", remark: "Fair", points: 2 },
+    { name: "E", minScore: 40, maxScore: 44.99, grade: "E", remark: "Pass", points: 1 },
+    { name: "F", minScore: 0, maxScore: 39.99, grade: "F", remark: "Fail", points: 0 },
+  ];
+  for (const def of scaleDefs) {
+    const existing = await db
+      .select({ id: gradingScales.id })
+      .from(gradingScales)
+      .where(eq(gradingScales.grade, def.grade))
+      .limit(1);
+    if (existing.length === 0) {
+      await db.insert(gradingScales).values(def);
     }
   }
 

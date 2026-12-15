@@ -254,6 +254,9 @@ export const attendanceRecords = pgTable(
 export const assessmentTypes = pgTable("assessment_types", {
   id: text("id").primaryKey().$defaultFn(() => randomUUID()),
   name: text("name").notNull(),
+  // Maximum raw mark obtainable for this component (e.g. CA = 40, Exam = 60).
+  // Used as the denominator when computing a subject total / percentage.
+  maxScore: real("max_score").notNull(),
   weight: integer("weight").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -271,6 +274,9 @@ export const results = pgTable(
     assessmentTypeId: text("assessment_type_id")
       .notNull()
       .references(() => assessmentTypes.id, { onDelete: "cascade" }),
+    termId: text("term_id")
+      .notNull()
+      .references(() => terms.id, { onDelete: "cascade" }),
     score: real("score").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -281,6 +287,7 @@ export const results = pgTable(
         t.enrollmentId,
         t.subjectAssignmentId,
         t.assessmentTypeId,
+        t.termId,
       ),
     ],
 );
@@ -313,3 +320,5 @@ export type GradingScale = InferSelectModel<typeof gradingScales>;
 export type AcademicSession = InferSelectModel<typeof academicSessions>;
 export type Term = InferSelectModel<typeof terms>;
 export type Level = InferSelectModel<typeof levels>;
+export type AssessmentType = InferSelectModel<typeof assessmentTypes>;
+export type AttendanceStatus = (typeof attendanceStatusEnum.enumValues)[number];
