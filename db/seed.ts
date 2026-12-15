@@ -12,7 +12,11 @@ import {
 } from "./schema";
 
 const connectionString =
-  process.env.DATABASE_URL ?? "postgresql://localhost:5432/school_mgnt";
+  process.env.DATABASE_URL ??
+  process.env.POSTGRES_URL_NON_POOLING ??
+  process.env.POSTGRES_PRISMA_URL ??
+  process.env.POSTGRES_URL ??
+  "postgresql://localhost:5432/school_mgnt";
 const client = postgres(connectionString);
 const db = drizzle(client);
 
