@@ -175,6 +175,7 @@ export type StudentRow = {
   lastName: string;
   email: string;
   className: string | null;
+  status: "ACTIVE" | "GRADUATED" | "WITHDRAWN" | "SUSPENDED";
 };
 
 export async function listStudents(sessionId: string): Promise<StudentRow[]> {
@@ -187,6 +188,7 @@ export async function listStudents(sessionId: string): Promise<StudentRow[]> {
       lastName: users.lastName,
       email: users.email,
       className: classes.name,
+      status: studentProfiles.status,
     })
     .from(studentProfiles)
     .innerJoin(users, eq(studentProfiles.userId, users.id))
@@ -448,26 +450,37 @@ export async function getClassAttendanceSummary(
 // ---------------------------------------------------------------------------
 
 export async function getAdminStats(sessionId: string) {
-  const [students, teachers, classesCount, subjectsCount, enrollmentCount] =
-    await Promise.all([
-      db.$count(studentProfiles),
-      db.$count(teacherProfiles),
-      db
-        .select({ c: sql<number>`count(*)::int` })
-        .from(classes)
-        .where(eq(classes.sessionId, sessionId)),
-      db.$count(subjects),
-      db
-        .select({ c: sql<number>`count(*)::int` })
-        .from(enrollments)
-        .where(eq(enrollments.sessionId, sessionId)),
-    ]);
+  const [
+    students,
+    teachers,
+    classesCount,
+    subjectsCount,
+    enrollmentCount,
+    applicationCount,
+    vacancyAppCount,
+  ] = await Promise.all([
+    db.$count(studentProfiles),
+    db.$count(teacherProfiles),
+    db
+      .select({ c: sql<number>`count(*)::int` })
+      .from(classes)
+      .where(eq(classes.sessionId, sessionId)),
+    db.$count(subjects),
+    db
+      .select({ c: sql<number>`count(*)::int` })
+      .from(enrollments)
+      .where(eq(enrollments.sessionId, sessionId)),
+    db.$count(studentApplications),
+    db.$count(teacherApplications),
+  ]);
   return {
     students,
     teachers,
     classes: classesCount[0]?.c ?? 0,
     subjects: subjectsCount,
     enrollments: enrollmentCount[0]?.c ?? 0,
+    applications: applicationCount,
+    jobApplications: vacancyAppCount,
   };
 }
 
@@ -750,4 +763,42 @@ export async function getNewsBySlug(slug: string) {
     .where(eq(newsPosts.slug, slug))
     .limit(1);
   return rows[0] ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Student profile detail (Module C)
+// ---------------------------------------------------------------------------
+
+export async function getStudentProfileDetail(studentId: string) {
+  const rows = await db
+    .select()
+    .from(studentProfiles)
+    .where(eq(studentProfiles.id, studentId))
+    .limit(1);
+  const profile = rows[0];
+  if (!profile) return null;
+
+  const userRows = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, profile.userId))
+    .limit(1);
+
+  const history = await db
+    .select({
+      sessionId: enrollments.sessionId,
+      sessionName: academicSessions.name,
+      className: classes.name,
+      enrolledAt: enrollments.createdAt,
+    })
+    .from(enrollments)
+    .innerJoin(
+      academicSessions,
+      eq(enrollments.sessionId, academicSessions.id),
+    )
+    .leftJoin(classes, eq(enrollments.classId, classes.id))
+    .where(eq(enrollments.studentId, studentId))
+    .orderBy(desc(academicSessions.startDate));
+
+  return { profile, user: userRows[0] ?? null, history };
 }

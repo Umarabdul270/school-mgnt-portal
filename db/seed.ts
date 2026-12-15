@@ -188,6 +188,30 @@ async function main() {
     }
   }
 
+  // 7b. Officer accounts for the Phase 1 modules (idempotent by email).
+  const officerDefs = [
+    { email: "admissions@school.edu", firstName: "Admission", lastName: "Officer", role: "ADMISSION_OFFICER" as const },
+    { email: "recruitment@school.edu", firstName: "Recruitment", lastName: "Officer", role: "RECRUITMENT_OFFICER" as const },
+    { email: "content@school.edu", firstName: "Content", lastName: "Admin", role: "CONTENT_ADMIN" as const },
+    { email: "finance@school.edu", firstName: "Finance", lastName: "Officer", role: "FINANCE_OFFICER" as const },
+  ];
+  for (const def of officerDefs) {
+    const existing = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, def.email))
+      .limit(1);
+    if (existing.length === 0) {
+      await db.insert(users).values({
+        email: def.email,
+        passwordHash: await bcrypt.hash("ChangeMe123!", 10),
+        role: def.role,
+        firstName: def.firstName,
+        lastName: def.lastName,
+      });
+    }
+  }
+
   // 8. Welcome news post for the public site (idempotent by slug).
   const newsDefs = [
     {

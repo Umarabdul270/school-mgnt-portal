@@ -7,6 +7,9 @@ import { getCurrentSession, getAdminStats } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 const SECTIONS = [
+  { href: "/dashboard/admin/admissions", title: "Admissions", desc: "Review and process applications." },
+  { href: "/dashboard/admin/recruitment", title: "Recruitment", desc: "Vacancies and teacher applications." },
+  { href: "/dashboard/admin/news", title: "Website Content", desc: "News, announcements and enquiries." },
   { href: "/dashboard/admin/students", title: "Students", desc: "Create student logins and profiles." },
   { href: "/dashboard/admin/teachers", title: "Teachers", desc: "Create teacher logins and profiles." },
   { href: "/dashboard/admin/classes", title: "Classes", desc: "Create classes per level/session." },
@@ -38,6 +41,8 @@ export default async function AdminPage() {
       {stats && (
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           <Badge label="Students" value={stats.students} />
+          <Badge label="Applications" value={stats.applications} />
+          <Badge label="Job applications" value={stats.jobApplications} />
           <Badge label="Teachers" value={stats.teachers} />
           <Badge label="Classes" value={stats.classes} />
           <Badge label="Subjects" value={stats.subjects} />
