@@ -132,7 +132,7 @@ export async function listClasses(sessionId: string): Promise<ClassRow[]> {
     .innerJoin(levels, eq(classes.levelId, levels.id))
     .leftJoin(enrollments, eq(enrollments.classId, classes.id))
     .where(eq(classes.sessionId, sessionId))
-    .groupBy(classes.id, classes.name, levels.name, classes.sessionId)
+    .groupBy(classes.id, classes.name, levels.name, levels.sortOrder, classes.sessionId)
     .orderBy(asc(levels.sortOrder), asc(classes.name));
   return rows;
 }
