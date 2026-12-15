@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { classes } from "@/db/schema";
 import { verifySession } from "@/lib/dal";
-import { isAdmin } from "@/lib/auth/rbac";
+import { isAdmin, isAdmissionOfficer } from "@/lib/auth/rbac";
 import { getCurrentSession } from "@/lib/queries";
 import type { ActionState } from "@/lib/action-types";
 export type { ActionState };
@@ -22,7 +22,7 @@ export async function createClass(
   formData: FormData,
 ): Promise<ActionState> {
   const session = await verifySession();
-  if (!session || !isAdmin(session.role)) return { error: "Unauthorized." };
+  if (!session || !isAdmissionOfficer(session.role)) return { error: "Unauthorized." };
 
   const parsed = classSchema.safeParse({
     name: formData.get("name"),

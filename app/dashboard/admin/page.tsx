@@ -7,14 +7,14 @@ import { getCurrentSession, getAdminStats } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 const SECTIONS = [
-  { href: "/admin/students", title: "Students", desc: "Create student logins and profiles." },
-  { href: "/admin/teachers", title: "Teachers", desc: "Create teacher logins and profiles." },
-  { href: "/admin/classes", title: "Classes", desc: "Create classes per level/session." },
-  { href: "/admin/subjects", title: "Subjects", desc: "Manage the subject catalogue." },
-  { href: "/admin/assessment-types", title: "Assessment & Grading", desc: "CA/Exam types and grade bands." },
-  { href: "/admin/enrollment", title: "Enrollment", desc: "Assign students to classes." },
-  { href: "/admin/assignments", title: "Teacher Assignments", desc: "Assign teachers to subjects/classes." },
-  { href: "/admin/report-cards", title: "Report Cards", desc: "View class term report cards." },
+  { href: "/dashboard/admin/students", title: "Students", desc: "Create student logins and profiles." },
+  { href: "/dashboard/admin/teachers", title: "Teachers", desc: "Create teacher logins and profiles." },
+  { href: "/dashboard/admin/classes", title: "Classes", desc: "Create classes per level/session." },
+  { href: "/dashboard/admin/subjects", title: "Subjects", desc: "Manage the subject catalogue." },
+  { href: "/dashboard/admin/assessment-types", title: "Assessment & Grading", desc: "CA/Exam types and grade bands." },
+  { href: "/dashboard/admin/enrollment", title: "Enrollment", desc: "Assign students to classes." },
+  { href: "/dashboard/admin/assignments", title: "Teacher Assignments", desc: "Assign teachers to subjects/classes." },
+  { href: "/dashboard/admin/report-cards", title: "Report Cards", desc: "View class term report cards." },
 ];
 
 export default async function AdminPage() {

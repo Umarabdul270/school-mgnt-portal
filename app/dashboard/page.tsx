@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { verifySession, getCurrentUser } from "@/lib/dal";
-import { isAdmin, ROLE_LABELS } from "@/lib/auth/rbac";
+import {
+  isAdmin,
+  isAdmissionOfficer,
+  isRecruitmentOfficer,
+  isContentAdmin,
+  ROLE_LABELS,
+} from "@/lib/auth/rbac";
 import {
   getCurrentSession,
   getTeacherProfileId,
@@ -84,6 +90,60 @@ export default async function DashboardHome() {
           <QuickLink href="/dashboard/teacher/attendance" title="Mark attendance" desc="Record daily class attendance." />
           <QuickLink href="/dashboard/teacher/results" title="Enter results" desc="Record CA and exam scores." />
         </div>
+      </div>
+    );
+  }
+
+  // Officer roles (admissions / recruitment / finance / content) & parents.
+  if (session.role !== "STUDENT") {
+    const links: { href: string; title: string; desc: string }[] = [];
+    if (isAdmissionOfficer(session.role)) {
+      links.push(
+        {
+          href: "/dashboard/admin/admissions",
+          title: "Admissions",
+          desc: "Review and process applications.",
+        },
+        {
+          href: "/dashboard/admin/students",
+          title: "Students",
+          desc: "Register and manage students.",
+        },
+      );
+    }
+    if (isRecruitmentOfficer(session.role)) {
+      links.push({
+        href: "/dashboard/admin/recruitment",
+        title: "Recruitment",
+        desc: "Vacancies and teacher applications.",
+      });
+    }
+    if (isContentAdmin(session.role)) {
+      links.push({
+        href: "/dashboard/admin/news",
+        title: "News & Content",
+        desc: "Publish announcements for the website.",
+      });
+    }
+    return (
+      <div>
+        <h1 className="text-xl font-semibold text-slate-900">
+          Welcome, {user.firstName}
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          You are signed in as{" "}
+          <span className="font-medium">{ROLE_LABELS[user.role]}</span>.
+        </p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {links.map((l) => (
+            <QuickLink key={l.href} href={l.href} title={l.title} desc={l.desc} />
+          ))}
+        </div>
+        {links.length === 0 && (
+          <p className="mt-8 text-sm text-slate-500">
+            No modules are assigned to your role yet.
+          </p>
+        )}
       </div>
     );
   }

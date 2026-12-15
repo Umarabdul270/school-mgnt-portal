@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { verifySession } from "@/lib/dal";
-import { isAdmin } from "@/lib/auth/rbac";
+import { isAdmin, isAdmissionOfficer } from "@/lib/auth/rbac";
 import { getCurrentSession, listStudents } from "@/lib/queries";
 import StudentForm from "./student-form";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function StudentsPage() {
   const session = await verifySession();
   if (!session) redirect("/login");
-  if (!isAdmin(session.role)) redirect("/dashboard");
+  if (!isAdmissionOfficer(session.role)) redirect("/dashboard");
 
   const current = await getCurrentSession();
   if (!current) {

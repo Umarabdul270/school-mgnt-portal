@@ -12,6 +12,7 @@ import {
   classes,
   assessmentTypes,
   gradingScales,
+  newsPosts,
 } from "./schema";
 
 const connectionString =
@@ -184,6 +185,27 @@ async function main() {
       .limit(1);
     if (existing.length === 0) {
       await db.insert(gradingScales).values(def);
+    }
+  }
+
+  // 8. Welcome news post for the public site (idempotent by slug).
+  const newsDefs = [
+    {
+      title: "New session admissions now open",
+      slug: "admissions-open",
+      excerpt:
+        "Applications for the new academic session are now being accepted online.",
+      body: "We are delighted to announce that admissions for the new academic session are now open. Parents and guardians can submit applications online via the Admissions portal, or visit the school office for assisted registration. Please review the admission requirements before applying.",
+    },
+  ];
+  for (const def of newsDefs) {
+    const existing = await db
+      .select({ id: newsPosts.id })
+      .from(newsPosts)
+      .where(eq(newsPosts.slug, def.slug))
+      .limit(1);
+    if (existing.length === 0) {
+      await db.insert(newsPosts).values(def);
     }
   }
 

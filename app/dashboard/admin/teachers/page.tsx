@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { verifySession } from "@/lib/dal";
-import { isAdmin } from "@/lib/auth/rbac";
+import { isAdmin, isRecruitmentOfficer } from "@/lib/auth/rbac";
 import { listTeachers } from "@/lib/queries";
 import TeacherForm from "./teacher-form";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function TeachersPage() {
   const session = await verifySession();
   if (!session) redirect("/login");
-  if (!isAdmin(session.role)) redirect("/dashboard");
+  if (!isRecruitmentOfficer(session.role)) redirect("/dashboard");
 
   const teachers = await listTeachers();
 

@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { users, studentProfiles } from "@/db/schema";
 import { verifySession } from "@/lib/dal";
-import { isAdmin } from "@/lib/auth/rbac";
+import { isAdmin, isAdmissionOfficer } from "@/lib/auth/rbac";
 import { hashPassword } from "@/lib/auth/password";
 import type { ActionState } from "@/lib/action-types";
 export type { ActionState };
@@ -27,7 +27,7 @@ export async function createStudent(
   formData: FormData,
 ): Promise<ActionState> {
   const session = await verifySession();
-  if (!session || !isAdmin(session.role)) return { error: "Unauthorized." };
+  if (!session || !isAdmissionOfficer(session.role)) return { error: "Unauthorized." };
 
   const parsed = studentSchema.safeParse({
     firstName: formData.get("firstName"),
