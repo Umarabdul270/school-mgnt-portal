@@ -81,7 +81,7 @@ export async function createStudent(
     dateOfBirth: d.dateOfBirth ? new Date(d.dateOfBirth) : null,
   });
 
-  revalidatePath("/admin/students");
-  revalidatePath("/admin/enrollment");
+  revalidatePath("/dashboard/admin/students");
+  revalidatePath("/dashboard/admin/enrollment");
   return { success: `Student ${d.firstName} ${d.lastName} created.` };
 }

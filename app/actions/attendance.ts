@@ -86,6 +86,6 @@ export async function markAttendance(
       },
     });
 
-  revalidatePath("/teacher/attendance");
+  revalidatePath("/dashboard/teacher/attendance");
   return { success: `Attendance saved for ${date}.` };
 }

@@ -52,7 +52,7 @@ export async function assignTeacher(
     sessionId: current.id,
   });
 
-  revalidatePath("/admin/assignments");
-  revalidatePath("/teacher");
+  revalidatePath("/dashboard/admin/assignments");
+  revalidatePath("/dashboard/teacher");
   return { success: "Teacher assigned to subject/class." };
 }

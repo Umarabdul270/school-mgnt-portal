@@ -70,7 +70,7 @@ export async function createTeacher(
     qualification: d.qualification?.trim() || null,
   });
 
-  revalidatePath("/admin/teachers");
-  revalidatePath("/admin/assignments");
+  revalidatePath("/dashboard/admin/teachers");
+  revalidatePath("/dashboard/admin/assignments");
   return { success: `Teacher ${d.firstName} ${d.lastName} created.` };
 }

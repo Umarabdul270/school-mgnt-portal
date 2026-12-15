@@ -53,7 +53,7 @@ export async function login(
     .set({ lastLoginAt: new Date() })
     .where(eq(users.id, user.id));
 
-  redirect("/");
+  redirect("/dashboard");
 }
 
 export async function logout(): Promise<void> {

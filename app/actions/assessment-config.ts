@@ -46,7 +46,7 @@ export async function createAssessmentType(
     maxScore,
   });
 
-  revalidatePath("/admin/assessment-types");
+  revalidatePath("/dashboard/admin/assessment-types");
   return { success: `Assessment type "${name}" created.` };
 }
 
@@ -90,6 +90,6 @@ export async function createGradingScale(
     points: d.points,
   });
 
-  revalidatePath("/admin/assessment-types");
+  revalidatePath("/dashboard/admin/assessment-types");
   return { success: `Grade band "${d.grade}" created.` };
 }

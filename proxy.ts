@@ -6,19 +6,38 @@ import type { NextRequest } from "next/server";
 // authorization are enforced server-side in the DAL (lib/dal.ts).
 
 const SESSION_COOKIE = "smp_session";
-const PUBLIC_PATHS = ["/login"];
+
+// Public website routes (Module A) + login + API webhooks.
+// Everything else (i.e. /dashboard/*) optimistically requires a session.
+const PUBLIC_ROUTES = [
+  "/login",
+  "/about",
+  "/management",
+  "/academics",
+  "/admissions",
+  "/apply",
+  "/careers",
+  "/news",
+  "/gallery",
+  "/contact",
+  "/api",
+];
+
+function isPublic(pathname: string): boolean {
+  if (pathname === "/") return true;
+  return PUBLIC_ROUTES.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
 
-  const isPublic = PUBLIC_PATHS.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`),
-  );
-
-  if (isPublic) {
-    if (hasSession) {
-      return NextResponse.redirect(new URL("/", request.url));
+  if (isPublic(pathname)) {
+    // Signed-in users don't need the login screen.
+    if (hasSession && pathname === "/login") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
     }
     return NextResponse.next();
   }

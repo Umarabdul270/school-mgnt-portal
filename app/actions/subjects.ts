@@ -46,7 +46,7 @@ export async function createSubject(
     code: code?.trim() || null,
   });
 
-  revalidatePath("/admin/subjects");
-  revalidatePath("/admin/assignments");
+  revalidatePath("/dashboard/admin/subjects");
+  revalidatePath("/dashboard/admin/assignments");
   return { success: `Subject "${name}" created.` };
 }

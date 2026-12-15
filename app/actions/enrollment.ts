@@ -49,8 +49,8 @@ export async function enrollStudent(
     sessionId: current.id,
   });
 
-  revalidatePath("/admin/enrollment");
-  revalidatePath("/teacher");
+  revalidatePath("/dashboard/admin/enrollment");
+  revalidatePath("/dashboard/teacher");
   return { success: "Student enrolled." };
 }
 
@@ -63,6 +63,6 @@ export async function unenrollStudent(formData: FormData): Promise<void> {
 
   await db.delete(enrollments).where(eq(enrollments.id, enrollmentId));
 
-  revalidatePath("/admin/enrollment");
-  revalidatePath("/teacher");
+  revalidatePath("/dashboard/admin/enrollment");
+  revalidatePath("/dashboard/teacher");
 }

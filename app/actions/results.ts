@@ -96,6 +96,6 @@ export async function enterResults(
     }
   }
 
-  revalidatePath("/teacher/results");
+  revalidatePath("/dashboard/teacher/results");
   return { success: "Results saved." };
 }

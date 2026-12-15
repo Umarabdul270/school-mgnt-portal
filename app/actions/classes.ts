@@ -52,9 +52,9 @@ export async function createClass(
     sessionId: current.id,
   });
 
-  revalidatePath("/admin/classes");
-  revalidatePath("/admin/enrollment");
-  revalidatePath("/admin/assignments");
-  revalidatePath("/teacher");
+  revalidatePath("/dashboard/admin/classes");
+  revalidatePath("/dashboard/admin/enrollment");
+  revalidatePath("/dashboard/admin/assignments");
+  revalidatePath("/dashboard/teacher");
   return { success: `Class "${name}" created.` };
 }
