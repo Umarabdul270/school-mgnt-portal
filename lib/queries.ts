@@ -2,19 +2,24 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   academicSessions,
+  applicationDocuments,
   assessmentTypes,
   attendanceRecords,
   classes,
   enrollments,
   gradingScales,
   levels,
+  newsPosts,
   results,
+  studentApplications,
   studentProfiles,
   subjectAssignments,
   subjects,
+  teacherApplications,
   teacherProfiles,
   terms,
   users,
+  vacancies,
 } from "@/db/schema";
 
 // ---------------------------------------------------------------------------
@@ -573,4 +578,176 @@ export async function getClassResults(
       ),
     );
   return rows.map((r) => ({ ...r, score: Number(r.score) }));
+}
+
+// ---------------------------------------------------------------------------
+// Admissions (Module B)
+// ---------------------------------------------------------------------------
+
+export async function getApplicationByRef(refNo: string) {
+  const rows = await db
+    .select({
+      id: studentApplications.id,
+      refNo: studentApplications.refNo,
+      childFirstName: studentApplications.childFirstName,
+      childLastName: studentApplications.childLastName,
+      childDob: studentApplications.childDob,
+      gender: studentApplications.gender,
+      status: studentApplications.status,
+      adminNotes: studentApplications.adminNotes,
+      createdAt: studentApplications.createdAt,
+      className: classes.name,
+    })
+    .from(studentApplications)
+    .leftJoin(classes, eq(studentApplications.appliedClassId, classes.id))
+    .where(eq(studentApplications.refNo, refNo.trim()))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function listApplications(opts?: {
+  status?: string;
+  q?: string;
+}) {
+  const conds = [];
+  if (opts?.status) {
+    conds.push(
+      eq(
+        studentApplications.status,
+        opts.status as typeof studentApplications.status.enumValues[number],
+      ),
+    );
+  }
+  if (opts?.q) {
+    const like = `%${opts.q}%`;
+    conds.push(
+      sql`(${studentApplications.refNo} ilike ${like} or ${studentApplications.childFirstName} ilike ${like} or ${studentApplications.childLastName} ilike ${like} or ${studentApplications.guardianPhone} ilike ${like})`,
+    );
+  }
+  const rows = await db
+    .select({
+      id: studentApplications.id,
+      refNo: studentApplications.refNo,
+      childName: sql<string>`concat(${studentApplications.childFirstName}, ' ', ${studentApplications.childLastName})`,
+      guardianName: sql<string>`concat(${studentApplications.guardianFirstName}, ' ', ${studentApplications.guardianLastName})`,
+      guardianPhone: studentApplications.guardianPhone,
+      status: studentApplications.status,
+      createdAt: studentApplications.createdAt,
+      className: classes.name,
+    })
+    .from(studentApplications)
+    .leftJoin(classes, eq(studentApplications.appliedClassId, classes.id))
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(desc(studentApplications.createdAt));
+  return rows;
+}
+
+export async function getApplicationDetail(id: string) {
+  const rows = await db
+    .select()
+    .from(studentApplications)
+    .where(eq(studentApplications.id, id))
+    .limit(1);
+  const app = rows[0];
+  if (!app) return null;
+  const docs = await db
+    .select()
+    .from(applicationDocuments)
+    .where(eq(applicationDocuments.applicationId, id))
+    .orderBy(asc(applicationDocuments.docType));
+  const cls = await getClassById(app.appliedClassId);
+  return { app, docs, className: cls?.name ?? null, levelName: cls?.levelName ?? null };
+}
+
+// ---------------------------------------------------------------------------
+// Recruitment (Module D)
+// ---------------------------------------------------------------------------
+
+export async function listOpenVacancies() {
+  return db
+    .select()
+    .from(vacancies)
+    .where(eq(vacancies.status, "OPEN"))
+    .orderBy(desc(vacancies.createdAt));
+}
+
+export async function getVacancy(id: string) {
+  const rows = await db
+    .select()
+    .from(vacancies)
+    .where(eq(vacancies.id, id))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function listVacanciesAll() {
+  return db.select().from(vacancies).orderBy(desc(vacancies.createdAt));
+}
+
+export async function listTeacherApplications(opts?: {
+  status?: string;
+  vacancyId?: string;
+}) {
+  const conds = [];
+  if (opts?.status) {
+    conds.push(
+      eq(
+        teacherApplications.status,
+        opts.status as typeof teacherApplications.status.enumValues[number],
+      ),
+    );
+  }
+  if (opts?.vacancyId) {
+    conds.push(eq(teacherApplications.vacancyId, opts.vacancyId));
+  }
+  const rows = await db
+    .select({
+      id: teacherApplications.id,
+      refNo: teacherApplications.refNo,
+      name: sql<string>`concat(${teacherApplications.firstName}, ' ', ${teacherApplications.lastName})`,
+      email: teacherApplications.email,
+      phone: teacherApplications.phone,
+      status: teacherApplications.status,
+      createdAt: teacherApplications.createdAt,
+      vacancyTitle: vacancies.title,
+      vacancyId: teacherApplications.vacancyId,
+    })
+    .from(teacherApplications)
+    .leftJoin(vacancies, eq(teacherApplications.vacancyId, vacancies.id))
+    .where(conds.length ? and(...conds) : undefined)
+    .orderBy(desc(teacherApplications.createdAt));
+  return rows;
+}
+
+export async function getTeacherApplicationDetail(id: string) {
+  const rows = await db
+    .select()
+    .from(teacherApplications)
+    .where(eq(teacherApplications.id, id))
+    .limit(1);
+  const app = rows[0];
+  if (!app) return null;
+  const vac = await getVacancy(app.vacancyId);
+  return { app, vacancy: vac };
+}
+
+// ---------------------------------------------------------------------------
+// News (Module A)
+// ---------------------------------------------------------------------------
+
+export async function listNews(limit = 20) {
+  return db
+    .select()
+    .from(newsPosts)
+    .orderBy(desc(newsPosts.publishedAt))
+    .limit(limit);
+}
+
+export async function getNewsBySlug(slug: string) {
+  const rows = await db
+    .select()
+    .from(newsPosts)
+    .where(eq(newsPosts.slug, slug))
+    .limit(1);
+  return rows[0] ?? null;
 }
