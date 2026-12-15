@@ -2,9 +2,47 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { verifySession, getCurrentUser } from "@/lib/dal";
 import { isAdmin, ROLE_LABELS } from "@/lib/auth/rbac";
+import type { Role } from "@/db/schema";
 import { logout } from "@/app/actions/auth";
 
 export const dynamic = "force-dynamic";
+
+type NavLink = { href: string; label: string };
+
+const NAV: Record<Role, NavLink[]> = {
+  SUPER_ADMIN: [
+    { href: "/admin", label: "Administration" },
+    { href: "/admin/students", label: "Students" },
+    { href: "/admin/teachers", label: "Teachers" },
+    { href: "/admin/classes", label: "Classes" },
+    { href: "/admin/subjects", label: "Subjects" },
+    { href: "/admin/assessment-types", label: "Assessment & Grading" },
+    { href: "/admin/enrollment", label: "Enrollment" },
+    { href: "/admin/assignments", label: "Teacher Assignments" },
+    { href: "/admin/report-cards", label: "Report Cards" },
+  ],
+  ADMIN: [
+    { href: "/admin", label: "Administration" },
+    { href: "/admin/students", label: "Students" },
+    { href: "/admin/teachers", label: "Teachers" },
+    { href: "/admin/classes", label: "Classes" },
+    { href: "/admin/subjects", label: "Subjects" },
+    { href: "/admin/assessment-types", label: "Assessment & Grading" },
+    { href: "/admin/enrollment", label: "Enrollment" },
+    { href: "/admin/assignments", label: "Teacher Assignments" },
+    { href: "/admin/report-cards", label: "Report Cards" },
+  ],
+  TEACHER: [
+    { href: "/teacher", label: "My Classes" },
+    { href: "/teacher/attendance", label: "Mark Attendance" },
+    { href: "/teacher/results", label: "Enter Results" },
+  ],
+  STUDENT: [
+    { href: "/student", label: "Dashboard" },
+    { href: "/student/report-card", label: "My Report Card" },
+  ],
+  PARENT: [],
+};
 
 export default async function DashboardLayout({
   children,
@@ -13,6 +51,7 @@ export default async function DashboardLayout({
   if (!session) redirect("/login");
 
   const user = await getCurrentUser();
+  const links = NAV[session.role];
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -41,7 +80,7 @@ export default async function DashboardLayout({
       </header>
 
       <div className="flex flex-1">
-        <aside className="hidden w-56 border-r border-slate-200 bg-white p-4 md:block">
+        <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white p-4 md:block">
           <nav className="space-y-1 text-sm">
             <Link
               href="/"
@@ -49,14 +88,15 @@ export default async function DashboardLayout({
             >
               Dashboard
             </Link>
-            {isAdmin(session.role) && (
+            {links.map((l) => (
               <Link
-                href="/admin"
+                key={l.href}
+                href={l.href}
                 className="block rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100"
               >
-                Administration
+                {l.label}
               </Link>
-            )}
+            ))}
           </nav>
         </aside>
 
